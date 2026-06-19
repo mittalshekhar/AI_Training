@@ -115,17 +115,17 @@ def planet_mass(name):
 known_actions = {"calculate":calculate, "planet_mass":planet_mass}
 
 #Create Agent
-agent  = Agent(prompt)
+# agent  = Agent(prompt)
 
-response = agent("What is the mass of Earth")
-print(response)
+# response = agent("What is the mass of Earth")
+# print(response)
 
-response = planet_mass("Earth")
-next_response = f"Observation:{response}"
-print(next_response)
+# response = planet_mass("Earth")
+# next_response = f"Observation:{response}"
+# print(next_response)
 
-response = agent(next_response)
-print(response)
+# response = agent(next_response)
+# print(response)
 
 # All Messages
 # print(f"Messages--> {agent.messages}")
@@ -133,3 +133,62 @@ print(response)
 #------- Another Query--------------
 
 # question = "What is combined mass of Earth and Mercury"
+# response = agent(question)
+# print(response)
+
+# next_prompt = "Observation: {}".format(planet_mass("Earth"))
+# print(next_prompt)
+
+# res = agent(next_prompt)
+# print(res)
+
+# next_prompt = "Observation: {}".format(planet_mass("Mars"))
+# print(next_prompt)
+
+# res = agent(next_prompt)
+# print(res)
+
+# # calculate the combined mass
+# next_prompt = "Observation: {}".format(eval("5.972 + 0.64171"))
+# print(next_prompt)
+
+# #call the agent again with the next prompt
+# res = agent(next_prompt)
+# print(f"Final answer is {res}")
+
+
+# # ------------Final solution - Automate our Ai Agent --------
+
+import re
+action_re = re.compile(r"^Action: (\w+): (.*)$")
+# #create a query Function
+def query(question, max_turns=10):
+    i =0
+    bot = Agent(prompt)
+    next_prompt = question
+    while  i < max_turns:
+        i += 1
+        print(i, "Prompt:", next_prompt)
+        result = bot(next_prompt)
+        actions = [action_re.match(a) for a in result.split("\n")]   #comprehension list
+        # print("Actions:", actions)
+        actions = [action for action in actions if action is not None]
+        if actions:
+            # There is an action to run
+            # print(actions[0])
+            # print(actions[0].groups())
+            action, action_input = actions[0].groups()
+            if action not in known_actions:
+                raise Exception("Unknown action: {}: {}".format(action, action_input))
+            print(" -- running {} {}".format(action, action_input))
+            observation = known_actions[action](action_input)
+            print("Observation:" ,observation)
+            next_prompt = "Observation: {}".format(observation)                 
+        else:
+            return result
+
+question = "which is the heaviest planet between Earth and Mars?"
+# question = "which is the heaviest planet between Earth and Mars?"
+# question = "What is the combined mass of Earth and Mars? and calcute the total mass in floating point"
+res = query(question)    
+print("Final answer is", res)           
