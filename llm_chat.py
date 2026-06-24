@@ -28,6 +28,7 @@ llm = client.chat.completions.create(
     messages = message
 
     )
+print(llm)
 print(llm.choices[0].message.content)
 
 
